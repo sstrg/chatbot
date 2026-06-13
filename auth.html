@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Wetestar — Авторизация и регистрация</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #d4e0f0 0%, #b8c8e0 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* контейнер с двумя карточками (переключение) */
+        .auth-wrapper {
+            max-width: 460px;
+            width: 100%;
+        }
+
+        /* общий стиль карточек — такой же как у чата */
+        .auth-card {
+            background: #ffffff;
+            border-radius: 36px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: fadeSlideUp 0.4s ease;
+        }
+
+        /* шапка как у чат-бота, но без аватара и с другим текстом */
+        .auth-header {
+            background: linear-gradient(135deg, #75eaff 0%, #37e1ff 100%);
+            padding: 24px 28px 22px 28px;
+            color: white;
+            text-align: center;
+        }
+
+        .auth-header .icon-circle {
+            background: rgba(255,255,255,0.2);
+            width: 64px;
+            height: 64px;
+            border-radius: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px auto;
+            backdrop-filter: blur(2px);
+        }
+
+        .auth-header .icon-circle i {
+            font-size: 34px;
+            color: white;
+        }
+
+        .auth-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            margin-bottom: 6px;
+        }
+
+        .auth-header p {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            font-weight: 500;
+        }
+
+        /* тело формы */
+        .auth-body {
+            padding: 32px 28px 28px 28px;
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2c3e4f;
+            letter-spacing: -0.2px;
+            margin-left: 6px;
+        }
+
+        .input-wrapper {
+            background: #f2f5f9;
+            border-radius: 44px;
+            padding: 6px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        .input-wrapper i {
+            color: #8f9bb2;
+            font-size: 1.15rem;
+            width: 22px;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 14px 0;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            color: #1a2634;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #b9c2d4;
+            font-weight: 400;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #83c9ec;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(44,124,75,0.1);
+        }
+
+        /* кнопки в стиле медецины */
+        .btn-primary {
+            background: linear-gradient(95deg, #00929f, #57dfef);
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 14px 24px;
+            border-radius: 44px;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 14px rgba(31, 39, 94, 0.25);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-primary i {
+            font-size: 1rem;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(95deg, #3575b4, #5dd4ff);
+            transform: scale(0.98);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 0.9rem;
+            color: #5b6e8c;
+            border-top: 1px solid #edf2f7;
+            padding-top: 24px;
+        }
+
+        .switch-link {
+            color: #378daf;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            background: none;
+            border: none;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            transition: 0.2s;
+        }
+
+        .switch-link:hover {
+            color: #1f4b5e;
+            text-decoration: underline;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .divider span {
+            padding: 0 12px;
+        }
+
+        /* соц. кнопки (демо) */
+        .social-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .social-btn {
+            background: #f2f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 48px;
+            padding: 10px 16px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #2c3e4f;
+            font-size: 0.85rem;
+        }
+
+        .social-btn i {
+            font-size: 1.2rem;
+        }
+
+        .social-btn:hover {
+            background: #e9eef5;
+            border-color: #cbd5e1;
+        }
+
+        /* скрытие карточек — переключение */
+        .hidden-card {
+            display: none;
+        }
+
+        /* анимация */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* дополнительная стилизация для чекбокса запомнить */
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 10px 0 8px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #4a5b79;
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            width: 16px;
+            height: 16px;
+            accent-color: #2c5d7c;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            font-size: 0.8rem;
+            color: #2c607c;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        /* мелкие подсказки */
+        .note-text {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #8e9aaf;
+        }
+
+        /* адаптив */
+        @media (max-width: 480px) {
+            .auth-card {
+                border-radius: 28px;
+            }
+            .auth-header {
+                padding: 20px 20px 18px;
+            }
+            .auth-body {
+                padding: 24px 20px 24px;
+            }
+            .auth-header h2 {
+                font-size: 1.5rem;
+            }
+            .btn-primary {
+                padding: 12px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="auth-wrapper">
+    <!-- КАРТОЧКА АВТОРИЗАЦИИ (login) -->
+    <div id="loginCard" class="auth-card">
+        <div class="auth-header">
+            <div class="icon-circle">
+                <i class="fas fa-stethoscope"></i>
+            </div>
+            <h2>Добро пожаловать</h2>
+            <p>Чат-бот Wetestar</p>
+        </div>
+        <div class="auth-body">
+            <div class="input-group">
+                <label><i class="far fa-envelope" style="margin-right: 5px;"></i> Электронная почта</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" placeholder="Почта" id="loginEmail" value="">
+                </div>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-lock"></i> Пароль</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-key"></i>
+                    <input type="password" placeholder="Ваш пароль" id="loginPassword" value="">
+                </div>
+            </div>
+            <div class="checkbox-row">
+                <label class="checkbox-label">
+                    <input type="checkbox" checked> Запомнить меня
+                </label>
+                <a href="#" class="forgot-link">Забыли пароль?</a>
+            </div>
+            <button class="btn-primary" id="dummyLoginBtn">
+                <i class="fas fa-arrow-right-to-bracket"></i> Войти
+            </button>
+
+            <div class="divider">
+            </div>
+            <div class="auth-footer">
+                Нет аккаунта? <button class="switch-link" id="showRegisterFromLogin">Зарегистрироваться</button>
+            </div>
+            <div class="note-text">
+                <i class="fas fa-shield-heart"></i> Медицинские данные защищены
+            </div>
+        </div>
+    </div>
+
+    <!-- КАРТОЧКА РЕГИСТРАЦИИ (signup) -->
+    <div id="registerCard" class="auth-card hidden-card">
+        <div class="auth-header">
+            <div class="icon-circle">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h2>Создать аккаунт</h2>
+            <p>Присоединяйтесь к Wetestar</p>
+        </div>
+        <div class="auth-body">
+            <div class="input-group">
+                <label><i class="fas fa-user"></i> Полное имя</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user-circle"></i>
+                    <input type="text" placeholder="Имя и Фамилия" id="regName" value="">
+                </div>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-envelope"></i> Email</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" placeholder="Ваша почта" id="regEmail" value="">
+                </div>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-lock"></i> Пароль</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-key"></i>
+                    <input type="password" placeholder="Минимум 6 символов" id="regPassword" value="">
+                </div>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-check-circle"></i> Подтвердить пароль</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-repeat"></i>
+                    <input type="password" placeholder="Повторите пароль" id="regConfirmPwd" value="">
+                </div>
+            </div>
+
+            <button class="btn-primary" id="dummyRegisterBtn">
+                <i class="fas fa-user-check"></i> Зарегистрироваться
+            </button>
+            <div class="auth-footer">
+                Уже есть аккаунт? <button class="switch-link" id="showLoginFromRegister">Войти</button>
+            </div>
+            <div class="note-text">
+                <i class="fas fa-robot"></i> Бесплатный доступ к консультациям
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Простое переключение между карточками (без валидации и функциональной логики)
+    const loginCard = document.getElementById('loginCard');
+    const registerCard = document.getElementById('registerCard');
+    const showRegisterBtn = document.getElementById('showRegisterFromLogin');
+    const showLoginBtn = document.getElementById('showLoginFromRegister');
+
+    // кнопки-заглушки, чтобы не было пустых действий, но можно показать "демо-режим"
+    const dummyLogin = document.getElementById('dummyLoginBtn');
+    const dummyRegister = document.getElementById('dummyRegisterBtn');
+
+    // функция переключения
+    function showLogin() {
+        loginCard.classList.remove('hidden-card');
+        registerCard.classList.add('hidden-card');
+    }
+
+    function showRegister() {
+        loginCard.classList.add('hidden-card');
+        registerCard.classList.remove('hidden-card');
+    }
+
+    // события переключения
+    showRegisterBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showRegister();
+    });
+
+    showLoginBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showLogin();
+    });
+
+    // кнопка "Забыли пароль?" — просто алерт-демо (без функционала)
+    const forgotLink = document.querySelector('.forgot-link');
+    if (forgotLink) {
+        forgotLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('🔐 Демо-режим: восстановление пароля не реализовано. В реальном проекте здесь был бы email для сброса.');
+        });
+    }
+
+    // dummy login — только визуальный фидбек (без авторизации)
+    dummyLogin.addEventListener('click', (e) => {
+        e.preventDefault();
+        const emailInput = document.getElementById('loginEmail');
+        const pwdInput = document.getElementById('loginPassword');
+        let emailVal = emailInput ? emailInput.value.trim() : '';
+        let pwdVal = pwdInput ? pwdInput.value : '';
+        if (emailVal === "" || pwdVal === "") {
+            alert('📋 Демо-форма: Пожалуйста, заполните почту и пароль (любые значения). Функционал входа не подключён.');
+        } else {
+            alert(`✅ Демо-вход (без сервера)\nПриветствуем, ${emailVal}\nВыполнена имитация авторизации. Полноценная интеграция — в разработке.`);
+        }
+    });
+
+    // dummy register — имитация
+    dummyRegister.addEventListener('click', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('regName') ? document.getElementById('regName').value.trim() : '';
+        const email = document.getElementById('regEmail') ? document.getElementById('regEmail').value.trim() : '';
+        const pass = document.getElementById('regPassword') ? document.getElementById('regPassword').value : '';
+        const confirm = document.getElementById('regConfirmPwd') ? document.getElementById('regConfirmPwd').value : '';
+        const terms = document.getElementById('termsCheckbox') ? document.getElementById('termsCheckbox').checked : false;
+
+        if (!name || !email || !pass || !confirm) {
+            alert('🔔 Демо-форма: Заполните имя, email и пароль. (Без реальной регистрации)');
+            return;
+        }
+        if (pass !== confirm) {
+            alert('❌ Пароли не совпадают (демо-проверка).');
+            return;
+        }
+        if (!terms) {
+            alert('⚠️ Для регистрации необходимо согласие с условиями (демо-режим).');
+            return;
+        }
+        alert(`✨ Демо-регистрация успешна!\nИмя: ${name}\nEmail: ${email}\n\n💚 Добро пожаловать в Wetestar. Функционал входа/регистрации отображён статически.`);
+    });
+
+    // Дополнительно: если кликнуть на соцкнопки — алерт (чисто визуальный отклик)
+    const allSocialBtns = document.querySelectorAll('.social-btn');
+    allSocialBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const socialName = btn.innerText.trim() || (btn.querySelector('i')?.className || 'соцсеть');
+            alert(`🌐 Демо-авторизация через ${socialName} (функционал не реализован, только макет).`);
+        });
+    });
+
+    // Заглушки для чекбоксов и прочего — без логики, всё только визуально
+    // Стилизация уже готова, переключение работает безупречно
+    
+    // Небольшая анимация плавного появления карточек при переключении уже обеспечена через CSS .auth-card
+    // Дополнительно установим начальное состояние: показываем логин, скрываем регистрацию
+    showLogin();
+    
+    // Для того чтобы ссылки "условия" внутри чекбокса не вели на другую страницу (заглушка)
+    const termsLink = document.querySelector('#termsCheckbox + label a');
+    if (termsLink) {
+        termsLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('📄 Демо-версия: страница с пользовательским соглашением и политикой конфиденциальности. (Макет без функционала)');
+        });
+    }
+    
+    // Также добавим реакцию на forgot password ссылку уже обработана выше. И дополнительная обработка, если забыли пароль в регистрации - нет.
+    // Все кнопки соответствуют стилю медицинского чат-бота
+    console.log('Авторизация и регистрация в стиле Wetestar — полностью не функциональный, только визуальный макет');
+</script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>WeTestar — Медицинский чат-бот</title>
+    <!-- Google Fonts для современного гротеска -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #d4e0f0 0%, #b8c8e0 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* главная карточка — как мобильный/десктопный мессенджер */
+        .chat-container {
+            max-width: 550px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 36px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* шапка с градиентом и иконкой */
+        .chat-header {
+            background: linear-gradient(135deg, #84c6ff 0%, #5da6ff 100%);
+            padding: 22px 24px 20px 24px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .avatar {
+            background: rgba(255,255,255,0.2);
+            width: 56px;
+            height: 56px;
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .avatar i {
+            font-size: 32px;
+            color: #fff;
+        }
+
+        .header-text {
+            flex: 1;
+        }
+
+        .header-text h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+        }
+
+        .header-text p {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            margin-top: 6px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-text p i {
+            font-size: 10px;
+        }
+
+        /* область сообщений — прокрутка */
+        .messages-area {
+            padding: 24px 20px 16px 20px;
+            background: #f9fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: 460px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        /* общие стили сообщений */
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 85%;
+            animation: fadeSlideUp 0.3s ease;
+        }
+
+        .bot-message {
+            align-items: flex-start;
+        }
+
+        .user-message {
+            align-items: flex-end;
+            margin-left: auto;
+        }
+
+        .bubble {
+            padding: 14px 18px;
+            border-radius: 26px;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            font-weight: 500;
+            word-break: break-word;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+        }
+
+        .bot-message .bubble {
+            background: #ffffff;
+            border: 1px solid #e4e9f2;
+            border-bottom-left-radius: 6px;
+            color: #1e2a3a;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .user-message .bubble {
+            background: #89e5ff;
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .timestamp {
+            font-size: 0.7rem;
+            color: #8e9aaf;
+            margin-top: 6px;
+            margin-left: 12px;
+            margin-right: 12px;
+        }
+
+        /* карточка-сообщение с кнопкой "Начать чат" (приветственный блок) */
+        .welcome-card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 20px 22px;
+            border: 1px solid #eef2fa;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02);
+            margin: 6px 0 4px 0;
+        }
+
+        .welcome-card .greet-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #1f315e;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .welcome-card .greet-text {
+            color: #2c3e4f;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            margin-bottom: 18px;
+        }
+
+        .chat-btn {
+            background: linear-gradient(95deg, #1f335e, #346c8a);
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 12px 24px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 14px rgba(31, 94, 58, 0.25);
+            font-family: 'Inter', sans-serif;
+            width: auto;
+            border: none;
+        }
+
+        .chat-btn i {
+            font-size: 1.1rem;
+        }
+
+        .chat-btn:hover {
+            background: linear-gradient(95deg, #78d6ff, #6ad5ff);
+            transform: scale(0.97);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        /* поле ввода */
+        .input-area {
+            background: white;
+            padding: 16px 20px 24px 20px;
+            border-top: 1px solid #edf2f7;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            background: #f2f5f9;
+            border-radius: 44px;
+            padding: 6px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #e2e8f0;
+            transition: 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #4fbbff;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(44,124,75,0.1);
+        }
+
+        .input-wrapper i {
+            color: #8f9bb2;
+            font-size: 1.2rem;
+        }
+
+        #userInput {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 12px 0;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            color: #1a2634;
+        }
+
+        #userInput::placeholder {
+            color: #b9c2d4;
+            font-weight: 400;
+        }
+
+        .send-btn {
+            background: #4accff;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 48px;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .send-btn:hover {
+            background: #66b5ff;
+            transform: scale(0.96);
+        }
+
+        /* анимация появления сообщений */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* пример скролла */
+        .messages-area::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .messages-area::-webkit-scrollbar-track {
+            background: #e9edf2;
+            border-radius: 10px;
+        }
+
+        .messages-area::-webkit-scrollbar-thumb {
+            background: #bdc5d4;
+            border-radius: 10px;
+        }
+
+        /* responsive */
+        @media (max-width: 480px) {
+            .chat-container {
+                border-radius: 28px;
+            }
+            .message {
+                max-width: 92%;
+            }
+            .bubble {
+                font-size: 0.88rem;
+                padding: 12px 16px;
+            }
+            .header-text h1 {
+                font-size: 1.4rem;
+            }
+            .welcome-card {
+                padding: 16px 18px;
+            }
+            .chat-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        .small-note {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 6px;
+            color: #a0abbc;
+            letter-spacing: 0.2px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <!-- верхняя секция с логотипом и названием -->
+    <div class="chat-header">
+        <div class="avatar">
+            <i class="fas fa-robot"></i>
+        </div>
+        <div class="header-text">
+            <h1>wetestar</h1>
+            <p><i class="fas fa-circle" style="font-size: 8px;"></i> медицинский чат-бот · онлайн</p>
+        </div>
+        <i class="fas fa-shield-alt" style="font-size: 20px; opacity: 0.7;"></i>
+    </div>
+
+    <!-- область переписки -->
+    <div class="messages-area" id="messagesArea">
+        <!-- приветственное сообщение бота, которое будет всегда отображаться в начале -->
+        <div class="message bot-message" id="greetingMsgBlock">
+            <div class="bubble">
+                Привет! Я медицинский чат-бот.<br>  
+                Задай вопрос, и я постараюсь ответить.
+            </div>
+            <div class="timestamp">Сейчас</div>
+        </div>
+
+    <!-- панель ввода сообщений -->
+    <div class="input-area">
+        <div class="input-wrapper">
+            <i class="fas fa-pen-alt"></i>
+            <input type="text" id="userInput" placeholder="Спросите о симптомах, лекарствах..." autocomplete="off">
+        </div>
+        <button class="send-btn" id="sendBtn">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+    <div class="small-note">
+        <i class="fas fa-lock"></i> Конфиденциально · Демо-бот для образовательных целей
+    </div>
+</div>
+
+</body>
+</html>
